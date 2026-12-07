@@ -40,6 +40,9 @@ def _enum_member(value: str) -> str:
     return candidate
 
 
+DEFAULT_PACKAGE_VERSION = "1.0.5"
+
+
 # ---------------------------------------------------------------------------
 # PythonEmitter
 # ---------------------------------------------------------------------------
@@ -71,8 +74,9 @@ class PythonEmitter:
         (XSD_NS, "duration"):         ("timedelta","duration"),
     }
 
-    def __init__(self, model: GroupWiseSchemaModel, output_dir: Path) -> None:
+    def __init__(self, model: GroupWiseSchemaModel, output_dir: Path, package_version: str = DEFAULT_PACKAGE_VERSION) -> None:
         self.model = model
+        self.package_version = package_version
         self.output_dir = output_dir
         self._pkg_root = output_dir
         self._subclasses_map: dict[tuple[str, str], list[TypeDef]] | None = None
@@ -162,7 +166,7 @@ class PythonEmitter:
             init_lines.append("")
             self._write(subdir / "__init__.py", "\n".join(init_lines))
 
-        # top-level groupwise/__init__.py
+        # top-level gwsoap/__init__.py
         self._write(self._pkg_root / "__init__.py", "")
 
     # ------------------------------------------------------------------
@@ -187,7 +191,7 @@ class PythonEmitter:
     # ------------------------------------------------------------------
 
     def _write_project_files(self) -> None:
-        self._write(self.output_dir / "pyproject.toml", _PYPROJECT_TOML)
+        self._write(self.output_dir / "pyproject.toml", _PYPROJECT_TOML.replace("__VERSION__", self.package_version))
 
     # ------------------------------------------------------------------
     # Type generation dispatch
@@ -902,7 +906,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gwsoap"
-version = "1.0.0"
+version = "__VERSION__"
 description = "Auto-generated Python client for the GroupWise SOAP API"
 requires-python = ">=3.10"
 
@@ -1006,9 +1010,9 @@ service/
 ## Usage
 
 ```python
-from groupwise.service.groupwise_client import GroupWiseClient
-from groupwise.methods.LoginRequest import LoginRequest
-from groupwise.soap.request_context import RequestContext
+from gwsoap.service.groupwise_client import GroupWiseClient
+from gwsoap.methods.LoginRequest import LoginRequest
+from gwsoap.soap.request_context import RequestContext
 
 client = GroupWiseClient("https://your-server/soap")
 req = LoginRequest()
